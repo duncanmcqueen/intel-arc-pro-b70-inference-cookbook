@@ -501,3 +501,48 @@ ceiling. A float32 math non-causal shim with context attached
 packing, not “raise n”. **Keep MTP4 as the serving spec.** Not a Lane 1 card
 and not a cookbook apply-list item. Never apply Nemotron DFlash patches
 to this family. Writeup: `B70-DOCS/research/qwen38-dflash2-smoke-20260819.md`.
+
+## 14. Field validation — combined stack in a live container (2026-09-07)
+
+Not a LocalMaxxing/harness campaign: one operator, one long-running
+container (`qw38speed`), informal n=3–5 spot checks with client wall-clock
+timing (prefill + decode together, not the harness's client-post-first
+decode-only isolation). Confirms the full stack works end-to-end together
+outside an isolated benchmark run; **do not merge these numbers into the
+harness tables above** — different prompt content, different timing
+methodology, not a predeclared window.
+
+**Stack:** same champion image `f01e24f6`, MTP4, fp8 KV, MBT 8192,
+`--max-num-seqs 64`, cache off, 230 W configured cap (confirmed via
+`hwmon1/power1_cap` — this GPU's driver ceiling, not a self-imposed
+limit; a 300 W write is rejected). Patch order: `patch_mtp_nightly.py` →
+`patch_mtp_boundary.py` → `patch_gdn_mixed_split_v5.py` →
+`patch_draft_lmhead_int4.py` → `patch_draft_mtp_int4.py`. Env:
+`B70_MTP_BF16_DRAFT=1 B70_DRAFT_LMHEAD_INT4=1 B70_DRAFT_MTP_INT4=1`. Plus
+`--enable-auto-tool-choice --tool-call-parser qwen3_xml`.
+
+**Speed, own prompt (668 input tokens, repetitive filler + instruction,
+g128, greedy, client wall-clock incl. TTFT — not p512/g128 harness cell,
+do not compare directly to §7/§12):**
+
+| Stack | tok/s (n, first cold rep excluded) |
+|---|---|
+| Cookbook default (BF16 draft, MTP4) | 44.5–44.7 (n=3) |
+| + Draft-INT4 S+M1 | 56.7–59.1 (n=4) |
+| + GDN mixed-split v5 | 56.7–58.0 (n=3) — v5 confirmed speed-flat on C1, matches §11 |
+
+**Concurrency smoke, cache off:** 3 waves of one long-prefill request
+(4,461 prompt tokens, g64) fired concurrently with three short-decode
+requests (668 prompt tokens, g128 each) — 12/12 completed, zero
+crashes/tracebacks. Independent confirmation that the v5 mixed-batch fix
+holds with prefix caching **off**; the existing §11 mixed-row validation
+(81.37 vs 81.20 tok/s, 10/10) was measured cache-**on**.
+
+**Tool-call parser, same stack:** `--tool-call-parser hermes` does **not**
+parse this model's tool-call output — Qwen3.8 emits
+`<tool_call><function=name><parameter=x>val</parameter></function></tool_call>`,
+which leaks unparsed into `content` under `hermes` (`tool_calls: null`,
+`finish_reason: "stop"`). `qwen3_xml` parses the same output correctly into
+structured `tool_calls` (`finish_reason: "tool_calls"`), confirmed here on
+top of the full MTP4 + draft-INT4 + v5 stack, not just the base recipe in
+§10. Do not use `hermes` for this model family.
