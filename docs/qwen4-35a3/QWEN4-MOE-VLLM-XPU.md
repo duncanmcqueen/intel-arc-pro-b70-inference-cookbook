@@ -96,7 +96,9 @@ ls -l /dev/dri
 free -g
 ```
 
-You need one Arc GPU with 32 GB, at least 60 GB of system RAM, and the `xe` driver. On a
+You need one Arc GPU with 32 GB, at least 32 GB of system RAM, and the `xe` driver. The
+server pins the 19.07 GiB n-gram table in host memory, so 32 GB is the practical minimum for
+the server alone and 48 GB or more is comfortable. We tested on a 62 GB machine. On a
 two-GPU machine, `renderD128` is usually the CPU's built-in graphics and `renderD129` is the
 Arc card.
 
