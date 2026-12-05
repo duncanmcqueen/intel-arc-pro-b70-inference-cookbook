@@ -27,8 +27,8 @@ You don't need to memorize these, just refer back if you see an unfamiliar term:
 
 **Hardware:**
 - **1× Intel Arc Pro B70** graphics card (32 GB VRAM) running on Linux with the `xe` kernel driver.
-- **At least 60 GB of system RAM** (the model stores a ~19 GB lookup table in regular RAM).
-- **At least 60 GB of free disk space** for the model download and Docker image.
+- **At least 32 GB of system RAM** (48 GB or more is comfortable). The model stores a ~19 GB lookup table in regular RAM.
+- **At least 90 GB of free disk space** for the 43 GB model, the ~23 GB Docker image, and build headroom.
 
 **Software:**
 - **Linux** with **Docker** installed (and permission to run `docker` commands).
@@ -69,7 +69,7 @@ git clone https://github.com/duncanmcqueen/intel-arc-pro-b70-inference-cookbook.
 ### Why do we need a second folder?
 The downloaded model calls itself `qwen4_moe` inside its `config.json` file. However, our patched vLLM only activates its fast Intel GPU shortcut when the config says `qwen4_exp`.
 
-If we don't change those 3 lines, vLLM falls back to a slower backup loader that tries to dump **38.15 GB** onto your 32 GB graphics card and immediately crashes (`OutOfMemoryError`).
+If we don't change those 3 lines, vLLM falls back to a slower backup loader that tries to dump **38.15 GiB** onto your 32 GB graphics card and immediately crashes (`OutOfMemoryError`).
 
 Instead of editing the original download, we create a second folder (`...-exp`) filled with **shortcuts (symlinks)** to the real model files, plus one real `config.json` with those 3 names updated.
 
@@ -245,7 +245,7 @@ Measured in a single test session on one Intel Arc Pro B70 (153,600 context, MTP
 | **MTP2 acceptance length** | 2.13–2.24 (1.99 on earlier build) | Average tokens accepted per step. |
 | **Prompt reading speed (Prefill)** | ~3,100 tokens/sec | Reads a 31,000-token document in ~10 seconds. |
 | **GPU memory used by model** | 20.67 GiB | Fits comfortably inside the B70's 32 GB VRAM. |
-| **System RAM used (n-gram table)** | 19.07 GiB | Why you need at least 60 GB of system RAM. |
+| **System RAM used (n-gram table)** | 19.07 GiB | Why you need at least 32 GB of system RAM; 48 GB or more is comfortable. |
 | **Conversation memory (KV cache)** | 197,889 tokens | Enough room for 1.29× a full 153,600-token chat. |
 | **Startup time** | ~2m 55s | Includes a ~40-second GPU warmup. |
 
