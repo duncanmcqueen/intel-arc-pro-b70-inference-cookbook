@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "updated_at": "2026-09-01",
+ "updated_at": "2026-12-05",
  "source": {
   "repository": "https://github.com/SergiioB/intel-arc-pro-b70-inference-cookbook",
   "branch": "master"
@@ -697,6 +697,26 @@
    "evidence": {
     "commit": "53836d9df7225a83ea6dcef3a38dcdb6abf2453e",
     "url": "https://github.com/SergiioB/intel-arc-pro-b70-inference-cookbook/blob/53836d9df7225a83ea6dcef3a38dcdb6abf2453e/results/qwen38-flash-next-dual-b70-c1/n3-f16-gpu-group-c16k-p9096-g128/summary.json"
+   }
+  },
+  {
+   "id": "qwen4-35a3-xpu-mtp2-int4-v1",
+   "kind": "capability",
+   "title": "Qwen4-35B-A3B INT4 W4A16 + MTP2 on one B70",
+   "summary": "Single-B70 route for the Twu31 LowLatency INT4 checkpoint through a locally built vLLM XPU image (PR #71939 commit 7c02656e8b). 153,600-token context, MTP2, tool calls. Single-session timings live in the recipe; no n=5 campaign yet.",
+   "evidence_status": "provisional",
+   "hardware": {
+    "gpu_model": "Intel Arc Pro B70",
+    "gpu_count": 1,
+    "vram_gib_per_gpu": 32
+   },
+   "engine": {
+    "name": "vllm",
+    "version": "0.35.0rc1.dev208+g9bf392079"
+   },
+   "evidence": {
+    "commit": "0f435ad29d7445061b8daae3245d33d07f4154a0",
+    "url": "https://github.com/duncanmcqueen/intel-arc-pro-b70-inference-cookbook/blob/0f435ad29d7445061b8daae3245d33d07f4154a0/docs/qwen4-35a3/QWEN4-MOE-VLLM-XPU.md"
    }
   }
  ]
